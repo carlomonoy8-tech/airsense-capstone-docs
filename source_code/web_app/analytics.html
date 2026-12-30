@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AirSense - Historical Analytics and Telemetry Trends">
+  <title id="pageTitle">AirSense | Historical Trends &amp; Analytics</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Chart.js (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Custom Stylesheets -->
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/room-theme.css">
+
+  <style>
+    /* ================================================================
+       SENSOR SELECTOR STRIP
+       ================================================================ */
+    .sensor-selector-strip {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .sensor-selector-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: #94a3b8;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sensor-selector-label svg {
+      opacity: 0.6;
+    }
+
+    .sensor-selector-cards {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sensor-room-card {
+      flex: 1;
+      min-width: 140px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sensor-room-card:hover {
+      border-color: #2d6e52;
+      background: #f0fdf4;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(45, 110, 82, 0.12);
+    }
+
+    .sensor-room-card.active {
+      border-color: #2d6e52;
+      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+      box-shadow: 0 3px 10px rgba(45, 110, 82, 0.18);
+    }
+
+    .sensor-room-card.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: #2d6e52;
+      border-radius: 10px 0 0 10px;
+    }
+
+    .sensor-card-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.18s;
+    }
+
+    .sensor-room-card.active .sensor-card-icon {
+      background: #2d6e52;
+      color: #fff;
+    }
+
+    .sensor-room-card.active .sensor-card-icon svg {
+      stroke: #fff;
+    }
+
+    .sensor-card-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sensor-card-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sensor-card-label {
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sensor-active-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2d6e52;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      opacity: 0;
+      transition: opacity 0.18s;
+    }
+
+    .sensor-room-card.active .sensor-active-check {
+      opacity: 1;
+    }
+
+    /* ================================================================
+       VIEWING CONTEXT BANNER
+       ================================================================ */
+    .viewing-context-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+      border: 1.5px solid #86efac;
+      border-radius: 10px;
+      padding: 11px 16px;
+      margin-bottom: 20px;
+      font-size: 13px;
+    }
+
+    .viewing-context-icon {
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .viewing-context-text {
+      flex: 1;
+      color: #14532d;
+      font-weight: 600;
+    }
+
+    .viewing-context-text span {
+      font-weight: 800;
+      color: #166534;
+    }
+
+    .viewing-context-id {
+      font-size: 11px;
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      background: #bbf7d0;
+      color: #14532d;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    /* ================================================================
+       CHART CARD SOURCE BADGE (sensor identity tag on charts)
+       ================================================================ */
+    .chart-source-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 20px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #166534;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+
+    .chart-source-badge .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #16a34a;
+      flex-shrink: 0;
+      animation: pulseGreen 2s infinite;
+    }
+
+    @keyframes pulseGreen {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.6;
+        transform: scale(1.25);
+      }
+    }
+
+    .chart-header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .chart-header-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* ================================================================
+       TABLE SENSOR COLUMN
+       ================================================================ */
+    .sensor-cell-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      white-space: nowrap;
+    }
+
+    .sensor-cell-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #2d6e52;
+    }
+  </style>
+</head>
+
+<body class="room-page-body">
+  <div class="room-page-layout">
+
+    <aside class="room-sidebar">
+
+      <a href="index.html" class="room-brand-row">
+        <div class="room-brand-badge">AS</div>
+        <div class="room-brand-text">
+          <span class="room-brand-name">AirSense</span>
+          <span class="room-brand-sub"
+            style="color: #facc15; font-size: 9px; font-weight: 700; letter-spacing: 0.8px;">IOT FILTER NETWORK</span>
+        </div>
+      </a>
+
+      <div class="sidebar-section-title">OFFICE MENU &mdash; ALL UNITS</div>
+      <nav class="sidebar-links-group">
+        <a href="index.html" class="room-side-nav-link">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          <span>Dashboard Overview</span>
+        </a>
+        <a href="analytics.html" class="room-side-nav-link active-room-pill">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+            <polyline points="17 6 23 6 23 12"></polyline>
+          </svg>
+          <span>Historic Fail Trends</span>
+        </a>
+        <a href="maintenance.html" class="room-side-nav-link">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <span>Maintenance Logs</span>
+        </a>
+        <a href="alerts.html" class="room-side-nav-link">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span>Alert Records</span>
+        </a>
+        <a href="ac-units.html" class="room-side-nav-link">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+            <line x1="6" y1="14" x2="18" y2="14"></line>
+            <line x1="17" y1="10" x2="17.01" y2="10"></line>
+          </svg>
+          <span>AC Units</span>
+        </a>
+      </nav>
+
+      <div class="room-sidebar-bottom">
+        <div class="system-live-badge">
+          <span
+            style="display:inline-block; width:7px; height:7px; border-radius:50%; background:#10b981; margin-right:6px;"></span>
+          <span>SYSTEM LIVE</span>
+        </div>
+        <div class="system-monitor-caption">AirSense Monitor</div>
+      </div>
+
+    </aside>
+
+    <main class="room-main-area">
+
+      <header class="room-topbar-header" style="margin-bottom: 20px;">
+        <div class="room-header-left">
+          <h1 class="room-main-title">Historical Trends &amp; Analytics</h1>
+          <div class="room-main-sub">Office-wide particulate patterns &middot; Long-term trends &middot; ESP32 + PMS5003
+          </div>
+        </div>
+        <div class="room-header-right">
+          <div class="sensor-online-pill">
+            <span id="headerStatusDot" class="status-indicator-dot dot-online"></span>
+            <span id="headerStatusText">LIVE</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- ============================================================ -->
+      <!-- SENSOR / ROOM SELECTOR STRIP                                 -->
+      <!-- ============================================================ -->
+      <div class="sensor-selector-strip">
+        <div class="sensor-selector-label">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z">
+            </path>
+          </svg>
+          Select Sensor Node — View Historical Data By AC Unit
+        </div>
+        <div class="sensor-selector-cards">
+          <!-- Sensor 1 -->
+          <a href="analytics.html?sensor_id=sensor1" id="sensorCard_sensor1" class="sensor-room-card">
+            <div class="sensor-card-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                <line x1="6" y1="14" x2="18" y2="14"></line>
+                <line x1="17" y1="10" x2="17.01" y2="10"></line>
+              </svg>
+            </div>
+            <div class="sensor-card-info">
+              <div class="sensor-card-name">Room 1 — AC Unit 1</div>
+              <div class="sensor-card-label" id="sensorCardLabel_sensor1">Node: sensor1</div>
+            </div>
+            <div class="sensor-active-check">
+              <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#fff" stroke-width="3">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+          </a>
+          <!-- Sensor 2 -->
+          <a href="analytics.html?sensor_id=sensor2" id="sensorCard_sensor2" class="sensor-room-card">
+            <div class="sensor-card-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                <line x1="6" y1="14" x2="18" y2="14"></line>
+                <line x1="17" y1="10" x2="17.01" y2="10"></line>
+              </svg>
+            </div>
+            <div class="sensor-card-info">
+              <div class="sensor-card-name">Room 2 — AC Unit 2</div>
+              <div class="sensor-card-label" id="sensorCardLabel_sensor2">Node: sensor2</div>
+            </div>
+            <div class="sensor-active-check">
+              <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#fff" stroke-width="3">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+          </a>
+          <!-- Sensor 3 -->
+          <a href="analytics.html?sensor_id=sensor3" id="sensorCard_sensor3" class="sensor-room-card">
+            <div class="sensor-card-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                <line x1="6" y1="14" x2="18" y2="14"></line>
+                <line x1="17" y1="10" x2="17.01" y2="10"></line>
+              </svg>
+            </div>
+            <div class="sensor-card-info">
+              <div class="sensor-card-name">Room 3 — AC Unit 3</div>
+              <div class="sensor-card-label" id="sensorCardLabel_sensor3">Node: sensor3</div>
+            </div>
+            <div class="sensor-active-check">
+              <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#fff" stroke-width="3">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- VIEWING CONTEXT BAR                                          -->
+      <!-- ============================================================ -->
+      <div class="viewing-context-bar">
+        <span class="viewing-context-icon">📡</span>
+        <span class="viewing-context-text">
+          Now viewing historical data for: <span id="contextRoomName">Room 1 (Office AC Unit 1)</span>
+        </span>
+        <span class="viewing-context-id" id="contextSensorId">sensor1</span>
+      </div>
+
+      <!-- Analytics Header Banner -->
+      <section class="page-header-banner">
+        <div class="banner-title-group">
+          <div class="unit-tag">HISTORICAL TELEMETRY &amp; DECISION SUPPORT</div>
+          <h1 id="analyticsTitle" class="page-title">Dust Condition &amp; PM2.5 Trends: Room 1</h1>
+          <p id="analyticsDesc" class="page-desc">
+            Visualizing long-term particulate patterns at the AC air intake for <strong>Room 1 (Office AC Unit
+              1)</strong> to distinguish temporary sensor spikes from persistent conditions.
+          </p>
+        </div>
+      </section>
+
+      <!-- Key Performance Indicators (KPIs) -->
+      <section class="kpi-grid">
+
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap bg-blue">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+            </svg>
+          </div>
+          <div class="kpi-info">
+            <span class="kpi-label">Average Dust Condition</span>
+            <span id="statAvgDust" class="kpi-value">--%</span>
+            <span class="kpi-sub">Across recorded operational cycles</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap bg-purple">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+              <polyline points="16 7 22 7 22 13"></polyline>
+            </svg>
+          </div>
+          <div class="kpi-info">
+            <span class="kpi-label">Peak Dust Condition</span>
+            <span id="statMaxDust" class="kpi-value">--%</span>
+            <span class="kpi-sub">Maximum recorded level</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap bg-red">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            </svg>
+          </div>
+          <div class="kpi-info">
+            <span class="kpi-label">Persistent High Hours</span>
+            <span id="statAlertCount" class="kpi-value">--</span>
+            <span class="kpi-sub">Hours recorded at &ge; 80%</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap bg-emerald">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </div>
+          <div class="kpi-info">
+            <span class="kpi-label">Condition Trend</span>
+            <span id="statAccumRate" class="kpi-value">--</span>
+            <span class="kpi-sub">Trend trajectory assessment</span>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Comprehensive Filter Bar (Time Range + Status/Fail Filter) -->
+      <section class="analytics-filter-container">
+        <!-- Row 1: Time Range & Condition / Fail Filters -->
+        <div class="filter-row">
+          <div class="filter-group-wrap">
+            <span class="filter-group-label">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              Time Range:
+            </span>
+            <div class="range-buttons">
+              <button type="button" class="range-btn active" data-days="7" onclick="changeTimeRange(7)">Last 7
+                Days</button>
+              <button type="button" class="range-btn" data-days="14" onclick="changeTimeRange(14)">Last 14 Days</button>
+              <button type="button" class="range-btn" data-days="30" onclick="changeTimeRange(30)">Last 30 Days</button>
+              <button type="button" class="range-btn" data-days="all" onclick="changeTimeRange('all')">All Data</button>
+            </div>
+          </div>
+
+          <!-- Status / Fail Filter -->
+          <div class="filter-group-wrap">
+            <span class="filter-group-label">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+              </svg>
+              Fail &amp; Health Filter:
+            </span>
+            <div class="status-filter-pills">
+              <button type="button" class="filter-pill-btn active" data-status="all"
+                onclick="changeStatusFilter('all')">
+                <span>All Readings</span>
+                <span class="filter-count-badge filter-count-all" id="badgeCountAll">--</span>
+              </button>
+              <button type="button" class="filter-pill-btn pill-fail" data-status="fail"
+                onclick="changeStatusFilter('fail')">
+                <span class="pill-dot pill-dot-fail"></span>
+                <span>Fail Only (≥80%)</span>
+                <span class="filter-count-badge filter-count-fail" id="badgeCountFail">--</span>
+              </button>
+              <button type="button" class="filter-pill-btn pill-warning" data-status="warning"
+                onclick="changeStatusFilter('warning')">
+                <span class="pill-dot pill-dot-warning"></span>
+                <span>Moderate (40–79%)</span>
+                <span class="filter-count-badge filter-count-warning" id="badgeCountWarning">--</span>
+              </button>
+              <button type="button" class="filter-pill-btn pill-normal" data-status="normal"
+                onclick="changeStatusFilter('normal')">
+                <span class="pill-dot pill-dot-normal"></span>
+                <span>Normal (&lt;40%)</span>
+                <span class="filter-count-badge filter-count-normal" id="badgeCountNormal">--</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Manual / Custom Time Filter (Days, Weeks, Months, or Date Range) -->
+        <div class="manual-filter-row">
+          <div class="manual-controls-flex">
+            <span class="filter-group-label">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              Custom / Manual:
+            </span>
+
+            <!-- Duration Input: Number + Days/Weeks/Months -->
+            <div class="manual-input-group">
+              <input type="number" id="manualDurationInput" class="manual-duration-input" min="1" max="365"
+                placeholder="Qty" title="Enter number of days, weeks, or months">
+              <select id="manualUnitSelect" class="manual-unit-select" title="Select time unit">
+                <option value="days">Days</option>
+                <option value="weeks">Weeks</option>
+                <option value="months">Months</option>
+              </select>
+              <button type="button" class="manual-btn-apply" onclick="applyManualDurationFilter()">Apply</button>
+            </div>
+
+            <span class="manual-divider">or</span>
+
+            <!-- Manual Date Range Picker: From - To -->
+            <div class="manual-date-group">
+              <span style="font-size: 11px; font-weight: 700; color: #64748b; padding-left: 2px;">From:</span>
+              <input type="date" id="manualStartDate" class="manual-date-input" title="Start Date">
+              <span style="font-size: 11px; font-weight: 700; color: #64748b;">To:</span>
+              <input type="date" id="manualEndDate" class="manual-date-input" title="End Date">
+              <button type="button" class="manual-btn-apply" onclick="applyManualDateRangeFilter()">Filter
+                Dates</button>
+            </div>
+          </div>
+
+          <div id="customRangeBadgeWrap" style="display: none;">
+            <span class="custom-range-active-badge">
+              <span>🗓️</span>
+              <span id="customRangeBadgeText">Custom Range</span>
+              <button type="button" onclick="clearCustomTimeFilter()"
+                style="background:none; border:none; color:inherit; cursor:pointer; font-weight:700; margin-left:4px;"
+                title="Reset custom time filter">✕</button>
+            </span>
+          </div>
+        </div>
+
+        <!-- Row 3: Live Feedback / Active Filter Banner -->
+        <div class="filter-feedback-bar" id="filterFeedbackBar">
+          <span id="filterFeedbackText">Showing all historical records for this period.</span>
+          <button type="button" class="btn-clear-filter" id="btnClearFilter" onclick="resetHistoricalFilter()"
+            style="display: none;">
+            ✕ Reset Filter
+          </button>
+        </div>
+      </section>
+
+      <!-- Analytics Charts Grid -->
+      <section class="charts-grid">
+
+        <!-- Chart 1: Dust Condition Percentage Trend -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-header-row">
+              <div>
+                <h3 class="chart-title">📊 Daily Dust Condition Trend (%)</h3>
+                <p class="chart-subtitle">Track dust accumulation patterns day by day with clear reference thresholds
+                </p>
+              </div>
+              <div class="chart-header-meta">
+                <div class="chart-source-badge">
+                  <span class="badge-dot"></span>
+                  <span id="dustChartSensorBadge">sensor1 · Room 1</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="chart-container-large">
+            <canvas id="dustTrendChart"></canvas>
+          </div>
+          <div class="chart-legend-info">
+            <div class="legend-item">
+              <span class="legend-dot" style="background: #059669;"></span>
+              <span class="legend-text"><strong>Low (0-39%):</strong> Normal condition</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot" style="background: #f59e0b;"></span>
+              <span class="legend-text"><strong>Moderate (40-79%):</strong> Monitor closely</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot" style="background: #dc2626;"></span>
+              <span class="legend-text"><strong>High (80-100%):</strong> Persistent 24hrs triggers alert</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart 2: PM2.5, PM1.0, PM10 Particulate Spectrum -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-header-row">
+              <div>
+                <h3 class="chart-title">🌫️ Daily Particulate Matter Readings (PM1.0, PM2.5, PM10)</h3>
+                <p class="chart-subtitle">Monitor air quality with detailed particle size breakdown measured in µg/m³
+                </p>
+              </div>
+              <div class="chart-header-meta">
+                <div class="chart-source-badge">
+                  <span class="badge-dot"></span>
+                  <span id="pmChartSensorBadge">sensor1 · Room 1</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="chart-container-large">
+            <canvas id="pmTrendChart"></canvas>
+          </div>
+          <div class="chart-legend-info">
+            <div class="legend-item">
+              <span class="legend-dot" style="background: #2d6e52;"></span>
+              <span class="legend-text"><strong>PM2.5:</strong> Primary reference for dust calculation</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot" style="background: #9333ea;"></span>
+              <span class="legend-text"><strong>PM1.0:</strong> Ultra-fine particles</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot" style="background: #f59e0b;"></span>
+              <span class="legend-text"><strong>PM10:</strong> Coarse dust particles</span>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Daily Readings Table -->
+      <section class="daily-readings-section">
+        <div class="readings-header">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h3>📅 Daily Readings Summary</h3>
+              <p>Detailed breakdown of each day's air quality measurements</p>
+            </div>
+            <!-- Search & Table-level sensor source badge -->
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+              <div class="table-search-box">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#64748b" stroke-width="2.2">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="readingsSearchInput" placeholder="Search date, time, status..."
+                  oninput="filterHistoricalTable(this.value)">
+              </div>
+              <div class="chart-source-badge" style="font-size:12px;">
+                <span class="badge-dot"></span>
+                <span id="tableSensorBadge">sensor1 — Room 1 (Office AC Unit 1)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="readings-table-wrapper">
+          <table class="readings-table" id="dailyReadingsTable">
+            <thead>
+              <tr>
+                <th>Day</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Dust Condition</th>
+                <th>PM2.5 (µg/m³)</th>
+                <th>PM1.0 (µg/m³)</th>
+                <th>PM10 (µg/m³)</th>
+                <th>Status</th>
+                <th>Sensor Node</th>
+              </tr>
+            </thead>
+            <tbody id="readingsTableBody">
+              <!-- Populated by JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="room-mockup-footer" style="margin-top: 36px;">
+        AirSense · IoT-Based Air Conditioning Dust Accumulation Monitoring System with Real-Time Web Analytics
+      </footer>
+
+    </main><!-- /.room-main-area -->
+  </div><!-- /.room-page-layout -->
+
+  <!-- Room Names & Labels — use pencil icon in sidebar to rename -->
+  <script src="assets/js/config.js"></script>
+
+  <script type="module" src="assets/js/analytics.js"></script>
+  <script type="module" src="assets/js/room-settings.js"></script>
+  <script type="module" src="assets/js/nav-notif.js"></script>
+  <script src="assets/js/nav.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,11 @@
+# Temporary & OS files
+~$*.docx
+~$*.pptx
+~$*.xlsx
+~WRL*.tmp
+*.tmp
+Thumbs.db
+.DS_Store
+desktop.ini
+__pycache__/
+*.pyc

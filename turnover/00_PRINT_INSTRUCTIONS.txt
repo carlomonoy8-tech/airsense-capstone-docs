@@ -1,0 +1,35 @@
+﻿AIRSENSE SYSTEM TURN-OVER — PRINT SHOP / PRINTING GUIDE (A4 PAPER)
+==================================================================
+
+PAPER SIZE: A4 (all files)
+
+1. 01_CEIT-UR-F2_AirSense_Turnover_Certificate_EDIT_NAME_FIRST.docx
+   - BEFORE PRINTING: Open in Word and fill in:
+       * Date of Turn-over (currently November 29, 2026)
+       * Name of Recipient (CSUCC AC Maintenance Head)
+       * Contact Number and Email
+   - COPIES: 2 to 3 copies (Staff copy, CEIT/Adviser copy, Your group copy)
+   - COLOR: Black & White
+
+2. 02_Staff_Quick_Start_and_Turnover_Checklist_2pp_COLOR.pdf (2 pages)
+   - COPIES: 1 copy (place on top of staff handover folder)
+   - COLOR: Color
+
+3. 03_Users_Manual_and_Hardware_Wiring_Guide_8pp_COLOR.pdf (8 pages)
+   - COPIES: 1 copy (Required by CEIT-UR-F2 Item 4)
+   - COLOR: Color (needed for Circuit Schematic Fig. 3.3 & status colors)
+
+4. 04_Hardware_Inventory_and_Inspection_Checklist_2pp.pdf (2 pages)
+   - COPIES: 1 copy
+   - COLOR: Black & White or Color
+
+5. 05_Node_Physical_Labels_1p_COLOR_STICKER_OR_A4.pdf (1 page)
+   - COPIES: 1 copy (print on A4 sticker paper, or regular A4 then tape onto Lab 5 & Lab 6 boxes)
+   - COLOR: Color
+
+6. 06_Credential_and_Admin_Transfer_Sheet_1p.pdf (1 page)
+   - COPIES: 1 copy (fill in by pen in person during handover)
+   - COLOR: Black & White or Color
+
+NOTE: Do NOT print the 180-page Capstone Manuscript or source code —
+those are delivered digitally via USB or Google Drive.

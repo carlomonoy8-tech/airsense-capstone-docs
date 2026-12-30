@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="AirSense - AC Units Management & Hardware Configuration Registry for IoT Dust Accumulation Monitoring">
+  <title>AirSense | AC Units Management</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap"
+    rel="stylesheet">
+
+  <!-- Custom Stylesheets -->
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/room-theme.css">
+</head>
+
+<body class="room-page-body">
+  <div class="room-page-layout">
+
+    <!-- ========================================================================= -->
+    <!-- 1. SIDEBAR                                                                -->
+    <!-- ========================================================================= -->
+    <aside class="room-sidebar">
+
+      <a href="index.html" class="room-brand-row">
+        <div class="room-brand-badge">AS</div>
+        <div class="room-brand-text">
+          <span class="room-brand-name">AirSense</span>
+          <span class="room-brand-sub"
+            style="color: #facc15; font-size: 9px; font-weight: 700; letter-spacing: 0.8px;">IOT FILTER NETWORK</span>
+        </div>
+      </a>
+
+      <div class="sidebar-section-title">OFFICE MENU &mdash; ALL UNITS</div>
+      <nav class="sidebar-links-group">
+        <a href="index.html" class="room-side-nav-link">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          <span>Dashboard Overview</span>
+        </a>
+        <a href="analytics.html" class="room-side-nav-link">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+            <polyline points="17 6 23 6 23 12"></polyline>
+          </svg>
+          <span>Historic Fail Trends</span>
+        </a>
+        <a href="maintenance.html" class="room-side-nav-link">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <span>Maintenance Logs</span>
+        </a>
+        <a href="alerts.html" class="room-side-nav-link">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span>Alert Records</span>
+        </a>
+        <a href="ac-units.html" class="room-side-nav-link active-room-pill">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+            <line x1="6" y1="14" x2="18" y2="14"></line>
+            <line x1="17" y1="10" x2="17.01" y2="10"></line>
+          </svg>
+          <span>AC Units</span>
+        </a>
+      </nav>
+
+      <div class="room-sidebar-bottom">
+        <div class="system-live-badge">
+          <span
+            style="display:inline-block; width:7px; height:7px; border-radius:50%; background:#10b981; margin-right:6px;"></span>
+          <span>SYSTEM LIVE</span>
+        </div>
+        <div class="system-monitor-caption">AirSense Monitor</div>
+      </div>
+
+    </aside>
+
+    <!-- ========================================================================= -->
+    <!-- 2. MAIN CONTENT AREA                                                      -->
+    <!-- ========================================================================= -->
+    <main class="room-main-area">
+
+      <!-- Top Header -->
+      <header class="room-topbar-header" style="margin-bottom: 22px;">
+        <div class="room-header-left">
+          <h1 class="room-main-title">AC Units Management</h1>
+          <div class="room-main-sub">Facility-wide air conditioning hardware registry &middot; Live connection telemetry
+            &amp; 3D model configuration</div>
+        </div>
+        <div class="room-header-right">
+          <div class="header-waiting-pill">
+            <span id="acuHeaderDot" class="pill-dot"></span>
+            <span id="acuHeaderStatusText">SYNCING NODES</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- ========================================================================= -->
+      <!-- 3. EXECUTIVE SUMMARY KPI STRIP                                            -->
+      <!-- ========================================================================= -->
+      <section class="acu-kpi-strip" aria-label="AC Fleet Summary">
+        <div class="acu-kpi-box">
+          <div class="acu-kpi-icon teal">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+              <line x1="6" y1="14" x2="18" y2="14"></line>
+              <line x1="17" y1="10" x2="17.01" y2="10"></line>
+            </svg>
+          </div>
+          <div class="acu-kpi-meta">
+            <span class="acu-kpi-val" id="acuStatTotal">3</span>
+            <span class="acu-kpi-lbl">REGISTERED AC UNITS</span>
+          </div>
+        </div>
+
+        <div class="acu-kpi-box">
+          <div class="acu-kpi-icon emerald">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+              <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+              <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+              <line x1="12" y1="20" x2="12.01" y2="20"></line>
+            </svg>
+          </div>
+          <div class="acu-kpi-meta">
+            <span class="acu-kpi-val text-teal" id="acuStatLive">0</span>
+            <span class="acu-kpi-lbl">UNITS LIVE / ONLINE</span>
+          </div>
+        </div>
+
+        <div class="acu-kpi-box">
+          <div class="acu-kpi-icon blue">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+          </div>
+          <div class="acu-kpi-meta">
+            <span class="acu-kpi-val" id="acuStatTypes" style="font-size: 18px;">3 Split &middot; 0 Window</span>
+            <span class="acu-kpi-lbl">HARDWARE DISTRIBUTION</span>
+          </div>
+        </div>
+
+        <div class="acu-kpi-box">
+          <div class="acu-kpi-icon amber">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          </div>
+          <div class="acu-kpi-meta">
+            <span class="acu-kpi-val" id="acuStatHealth" style="font-size: 18px;">All Optimal</span>
+            <span class="acu-kpi-lbl">FLEET FILTER HEALTH</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================================= -->
+      <!-- 4. FILTER & SEARCH TOOLBAR                                                -->
+      <!-- ========================================================================= -->
+      <section class="acu-toolbar-card" aria-label="Filter and Search AC Units">
+        <div class="acu-toolbar-left">
+          <div class="acu-search-wrap">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="acuSearchInput" class="acu-search-input"
+              placeholder="Search room name, unit label, or sensor ID..." autocomplete="off" />
+          </div>
+
+          <div class="acu-filter-group" role="tablist" aria-label="Unit Status and Type Filters">
+            <button type="button" class="acu-filter-pill active" data-filter="all">All Units</button>
+            <button type="button" class="acu-filter-pill" data-filter="live">
+              <span class="acu-dot live"></span>Live
+            </button>
+            <button type="button" class="acu-filter-pill" data-filter="offline">
+              <span class="acu-dot offline"></span>Offline
+            </button>
+            <button type="button" class="acu-filter-pill" data-filter="split">Split Type</button>
+            <button type="button" class="acu-filter-pill" data-filter="window">Window Type</button>
+          </div>
+        </div>
+
+        <div class="acu-toolbar-right">
+          <span id="acuShowingMeta" class="acu-showing-meta">Showing 1&ndash;3 of 3 units</span>
+        </div>
+      </section>
+
+      <!-- ========================================================================= -->
+      <!-- 5. RESPONSIVE AC UNITS MANAGEMENT GRID                                    -->
+      <!-- ========================================================================= -->
+      <section id="acuUnitsGrid" class="ac-units-grid" aria-label="AC Units Grid">
+        <!-- Populated dynamically by assets/js/ac-units.js -->
+      </section>
+
+      <!-- Empty Filter State -->
+      <div id="acuEmptyState" class="acu-empty-state hidden">
+        <div class="acu-empty-icon">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+            <line x1="6" y1="14" x2="18" y2="14"></line>
+          </svg>
+        </div>
+        <h3 class="acu-empty-title">No Matching AC Units Found</h3>
+        <p class="acu-empty-desc">Try clearing your search query or switching the active hardware/status filter above.</p>
+        <button type="button" id="acuResetFilterBtn" class="acu-btn-reset">Reset Filters</button>
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- 6. SLEEK DARK-THEME PAGINATION BAR                                        -->
+      <!-- ========================================================================= -->
+      <nav class="acu-pagination-bar" aria-label="AC Units Pagination">
+        <div class="acu-page-info">
+          <span id="acuPageRangeText">Showing <strong>1&ndash;3</strong> of <strong>3</strong> registered AC units</span>
+          <span class="acu-page-divider">&middot;</span>
+          <label class="acu-per-page-label" for="acuPerPageSelect">
+            <span>Cards per page:</span>
+            <select id="acuPerPageSelect" class="acu-per-page-select">
+              <option value="6" selected>6 / page</option>
+              <option value="9">9 / page</option>
+              <option value="12">12 / page</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="acu-page-controls" id="acuPaginationControls">
+          <button type="button" class="acu-page-btn nav-arrow" id="acuPrevPageBtn" disabled aria-label="Previous Page">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            <span>Previous</span>
+          </button>
+          <div class="acu-page-numbers" id="acuPageNumbers">
+            <button type="button" class="acu-page-btn page-num active" aria-current="page">1</button>
+          </div>
+          <button type="button" class="acu-page-btn nav-arrow" id="acuNextPageBtn" disabled aria-label="Next Page">
+            <span>Next</span>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Dark-Themed SMS Notification Settings Section (Task 3) -->
+      <section id="smsNotificationSettingsMount" class="sms-settings-mount" aria-label="SMS Notification Settings" style="margin-top: 26px;"></section>
+
+      <footer class="room-mockup-footer" style="margin-top: 32px;">
+        AirSense &middot; IoT-Based Air Conditioning Dust Accumulation Monitoring System
+      </footer>
+
+    </main><!-- /.room-main-area -->
+  </div><!-- /.room-page-layout -->
+
+  <!-- Configuration & 3D AC Engine -->
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/ac3d.js"></script>
+
+  <!-- Edit Modal & AC Units Page Controller -->
+  <script type="module" src="assets/js/room-settings.js"></script>
+  <script type="module" src="assets/js/ac-units.js"></script>
+  <script type="module" src="assets/js/nav-notif.js"></script>
+  <script src="assets/js/nav.js"></script>
+</body>
+
+</html>
+

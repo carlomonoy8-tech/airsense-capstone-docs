@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="AirSense - IoT-Based Air Conditioning Dust Accumulation Monitoring System with Real-Time Web Analytics">
+  <title>AirSense | Office AC Dust Accumulation Monitoring System</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap"
+    rel="stylesheet">
+
+  <!-- Chart.js (CDN for Real-time Multi-Charts) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Custom Stylesheets -->
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/room-theme.css">
+</head>
+
+<body class="room-page-body">
+  <div class="room-page-layout">
+
+    <!-- ========================================================================= -->
+    <!-- 1. SIDEBAR                                                                -->
+    <!-- ========================================================================= -->
+    <aside class="room-sidebar">
+
+      <a href="index.html" class="room-brand-row">
+        <div class="room-brand-badge">AS</div>
+        <div class="room-brand-text">
+          <span class="room-brand-name">AirSense</span>
+          <span class="room-brand-sub"
+            style="color: #facc15; font-size: 9px; font-weight: 700; letter-spacing: 0.8px;">IOT FILTER NETWORK</span>
+        </div>
+      </a>
+
+      <div class="sidebar-section-title">OFFICE MENU &mdash; ALL UNITS</div>
+      <nav class="sidebar-links-group">
+        <a href="index.html" class="room-side-nav-link active-room-pill">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          <span>Dashboard Overview</span>
+        </a>
+        <a href="analytics.html" class="room-side-nav-link">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+            <polyline points="17 6 23 6 23 12"></polyline>
+          </svg>
+          <span>Historic Fail Trends</span>
+        </a>
+        <a href="maintenance.html" class="room-side-nav-link">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <span>Maintenance Logs</span>
+        </a>
+        <a href="alerts.html" class="room-side-nav-link">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span>Alert Records</span>
+        </a>
+        <a href="ac-units.html" class="room-side-nav-link">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+            <line x1="6" y1="14" x2="18" y2="14"></line>
+            <line x1="17" y1="10" x2="17.01" y2="10"></line>
+          </svg>
+          <span>AC Units</span>
+        </a>
+      </nav>
+
+      <div class="room-sidebar-bottom">
+        <div class="system-live-badge">
+          <span
+            style="display:inline-block; width:7px; height:7px; border-radius:50%; background:#10b981; margin-right:6px;"></span>
+          <span>SYSTEM LIVE</span>
+        </div>
+        <div class="system-monitor-caption">AirSense Monitor</div>
+      </div>
+
+    </aside>
+
+    <!-- ========================================================================= -->
+    <!-- 2. MAIN CONTENT AREA                                                      -->
+    <!-- ========================================================================= -->
+    <main class="room-main-area">
+
+      <!-- Header Topbar -->
+      <header class="room-topbar-header">
+        <div class="room-header-left">
+          <h1 class="room-main-title">Dashboard Overview</h1>
+          <div class="room-main-sub">Office-wide real-time dust accumulation monitoring &middot; 4 rooms &middot; ESP32
+            + PMS5003</div>
+        </div>
+        <div class="room-header-right">
+          <div class="header-waiting-pill">
+            <span id="headerStatusDot" class="pill-dot"></span>
+            <span id="headerStatusText">WAITING</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Office-Wide Critical Warning Banner (Triggered ONLY when maintenance_alert == true) -->
+      <div id="officeAlertBanner" class="apm-alert-strip hidden" style="margin-bottom: 20px;" role="alert">
+        <div class="alert-strip-content">
+          <span class="alert-icon">🔴</span>
+          <span class="alert-bold">MAINTENANCE INSPECTION RECOMMENDED:</span>
+          <span id="officeAlertMsg" class="alert-msg">Persistent high dust condition detected. Inspect the AC filter and
+            evaluate whether cleaning is necessary.</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+          <a href="alerts.html#activeRecommendationsSection" class="btn-strip-ack">View Alert Details</a>
+          <button type="button" id="btnAckOfficeAlert" class="btn-strip-ack" style="background: #ffffff; color: #991b1b; border: 1.5px solid #fca5a5; cursor: pointer;">✓ OK</button>
+        </div>
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- 3. TOP 4 STATUS SUMMARY CARDS                                             -->
+      <!-- ========================================================================= -->
+      <section class="office-status-grid">
+        <!-- Card 1: Monitored Rooms -->
+        <div class="office-stat-card">
+          <svg class="stat-icon text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+          </svg>
+          <span class="stat-num" id="statTotalRooms">3</span>
+          <span class="stat-lbl">MONITORED ROOMS</span>
+        </div>
+
+        <!-- Card 2: Sensors Online -->
+        <div class="office-stat-card">
+          <svg class="stat-icon text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+            <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+            <line x1="12" y1="20" x2="12.01" y2="20"></line>
+          </svg>
+          <span class="stat-num text-teal" id="statOnlineRooms">0</span>
+          <span class="stat-lbl">SENSORS ONLINE</span>
+        </div>
+
+        <!-- Card 3: Waiting for Sensor -->
+        <div class="office-stat-card">
+          <svg class="stat-icon text-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 22h14"></path>
+            <path d="M5 2h14"></path>
+            <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"></path>
+            <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"></path>
+          </svg>
+          <span class="stat-num text-amber" id="statWaitingRooms">—</span>
+          <span class="stat-lbl">WAITING FOR SENSOR</span>
+        </div>
+
+        <!-- Card 4: Maintenance Recommended -->
+        <div class="office-stat-card">
+          <svg class="stat-icon text-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span class="stat-num text-red" id="statAttentionRooms">—</span>
+          <span class="stat-lbl">MAINTENANCE RECOMMENDED</span>
+        </div>
+      </section>
+
+      <!-- ========================================================================= -->
+      <!-- 4. ROOMS CURRENT DUST CONDITIONS SECTION                                  -->
+      <!-- ========================================================================= -->
+      <div class="section-title-wrap" style="margin-bottom: 14px;">
+        <h2 class="section-heading">Office Rooms · Current Dust Conditions</h2>
+        <span class="section-subtext">Real-time summary and detailed high condition monitoring from ESP32 +
+          PMS5003</span>
+      </div>
+
+      <div class="rooms-overview-grid">
+
+        <!-- Room 1 (sensor1) -->
+        <div id="roomCard_sensor1" class="room-card card-waiting" data-sensor="sensor1">
+          <div class="room-card-header">
+            <div class="room-header-left">
+              <h3 class="room-name">Room 1</h3>
+              <span class="room-subtag">Office AC Unit 1 · sensor 1</span>
+            </div>
+            <div class="room-header-right">
+              <span id="badge_sensor1" class="conn-pill waiting">
+                <span class="conn-dot"></span>
+                <span id="badgeText_sensor1">Waiting for Sensor</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- AC visualizer will be injected here by ac3d.js -->
+
+          <div id="onlineBody_sensor1" class="room-card-main">
+            <!-- Dust Condition & Assessment Row -->
+            <div class="room-dust-row">
+              <div class="dust-row-left">
+                <span class="sub-label-gray">DUST CONDITION</span>
+                <div class="dust-val-cluster">
+                  <svg class="leaf-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#10b981"
+                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+                  </svg>
+                  <span id="dustVal_sensor1" class="dust-pct-num">—%</span>
+                  <span id="dustBadge_sensor1" class="dust-badge-pill waiting">WAITING</span>
+                </div>
+              </div>
+              <div class="dust-row-right">
+                <span class="sub-label-gray">ASSESSMENT</span>
+                <span id="actionMsg_sensor1" class="dust-assessment-text">Awaiting sensor telemetry</span>
+              </div>
+            </div>
+
+            <!-- Gradient Track -->
+            <div class="dust-slider-wrap">
+              <div class="dust-slider-track">
+                <div id="progressBar_sensor1" class="dust-slider-fill" style="width: 0%;"></div>
+              </div>
+              <div class="dust-slider-ticks">
+                <span class="tick-low">0% LOW</span>
+                <span class="tick-mod">40% MODERATE</span>
+                <span class="tick-high">80% HIGH</span>
+                <span class="tick-end">100%</span>
+              </div>
+            </div>
+
+            <!-- Precipitant High Condition -->
+            <div class="precipitant-box">
+              <div class="precipitant-head">
+                <span class="precipitant-title">Precipitant High Condition</span>
+                <span id="hoursText_sensor1" class="precipitant-hours">0 / 24 hours</span>
+              </div>
+              <span id="hoursStatusMsg_sensor1" class="precipitant-note">No persistent high condition detected.</span>
+            </div>
+
+            <!-- 3 PM Metric Boxes -->
+            <div class="pm-cards-grid">
+              <div class="pm-stat-box">
+                <span class="pm-box-lbl">FINE DUST (PM2.5)</span>
+                <span id="pm25Val_sensor1" class="pm-box-val">—</span>
+                <span class="pm-box-unit">µg/m³</span>
+              </div>
+              <div class="pm-stat-box">
+                <span class="pm-box-lbl">ULTRA-FINE DUST (PM1.0)</span>
+                <span id="pmDiffVal_sensor1" class="pm-box-val">—</span>
+                <span class="pm-box-unit">µg/m³</span>
+              </div>
+              <div class="pm-stat-box">
+                <span class="pm-box-lbl">COARSE DUST (PM10)</span>
+                <span id="pm10Val_sensor1" class="pm-box-val">—</span>
+                <span class="pm-box-unit">µg/m³</span>
+              </div>
+            </div>
+
+            <!-- Maintenance Decision Support -->
+            <div class="maint-support-row">
+              <div class="maint-support-left">
+                <span class="maint-support-title">Maintenance Decision Support</span>
+                <p id="mStatusMsg_sensor1" class="maint-support-text">Standby mode. Configured node / reading standby on
+                  1 sensor(s).</p>
+              </div>
+              <div class="maint-support-right">
+                <span id="mStatusBadge_sensor1" class="maint-pill-ok">99% NO MAINTENANCE ALERT</span>
+              </div>
+            </div>
+
+            <!-- Last Update -->
+            <div class="card-meta-update">
+              <span>Last Update:</span>
+              <span id="lastUpdated_sensor1" class="update-ts">Waiting for sensor data...</span>
+            </div>
+
+            <!-- Action Button -->
+            <div class="room-card-actions">
+              <a href="room.html?sensor_id=sensor1" class="btn-card-details">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"></path>
+                </svg>
+                <span>View Details &amp; History &gt;</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Room 2 (sensor2) -->
+        <div id="roomCard_sensor2" class="room-card card-waiting" data-sensor="sensor2">
+          <div class="room-card-header">
+            <div class="room-header-left">
+              <h3 class="room-name">Room 2</h3>
+              <span class="room-subtag">Office AC Unit 2 · sensor 2</span>
+            </div>
+            <div class="room-header-right">
+              <span id="badge_sensor2" class="conn-pill waiting">
+                <span class="conn-dot"></span>
+                <span id="badgeText_sensor2">Waiting for Sensor</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- AC visualizer will be injected here by ac3d.js -->
+
+          <div id="onlineBody_sensor2" class="room-card-main">
+            <!-- Dust Condition & Assessment Row -->
+            <div class="room-dust-row">
+              <div class="dust-row-left">
+                <span class="sub-label-gray">DUST CONDITION</span>
+                <div class="dust-val-cluster">
+                  <svg class="leaf-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#10b981"
+                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+                  </svg>
+                  <span id="dustVal_sensor2" class="dust-pct-num">—%</span>
+                  <span id="dustBadge_sensor2" class="dust-badge-pill waiting">WAITING</span>
+                </div>
+              </div>
+              <div class="dust-row-right">
+                <span class="sub-label-gray">ASSESSMENT</span>
+                <span id="actionMsg_sensor2" class="dust-assessment-text">Awaiting sensor telemetry</span>
+              </div>
+            </div>
+
+            <!-- Gradient Track -->
+            <div class="dust-slider-wrap">
+              <div class="dust-slider-track">
+                <div id="progressBar_sensor2" class="dust-slider-fill" style="width: 0%;"></div>
+              </div>
+              <div class="dust-slider-ticks">
+                <span class="tick-low">0% LOW</span>
+                <span class="tick-mod">40% MODERATE</span>
+                <span class="tick-high">80% HIGH</span>
+                <span class="tick-end">100%</span>
+              </div>
+            </div>
+
+            <!-- Precipitant High Condition -->
+            <div class="precipitant-box">
+              <div class="precipitant-head">
+                <span class="precipitant-title">Precipitant High Condition</span>
+                <span id="hoursText_sensor2" class="precipitant-hours">0 / 24 hours</span>
+              </div>
+              <span id="hoursStatusMsg_sensor2" class="precipitant-note">No persistent high condition detected.</span>
+            </div>
+
+            <!-- 3 PM Metric Boxes -->
+            <div class="pm-cards-grid">
+              <div class="pm-stat-box">
+                <span class="pm-box-lbl">FINE DUST (PM2.5)</span>
+                <span id="pm25Val_sensor2" class="pm-box-val">—</span>
+                <span class="pm-box-unit">µg/m³</span>
+              </div>
+              <div class="pm-stat-box">
+                <span class="pm-box-lbl">ULTRA-FINE DUST (PM1.0)</span>
+                <span id="pmDiffVal_sensor2" class="pm-box-val">—</span>
+                <span class="pm-box-unit">µg/m³</span>
+              </div>
+              <div class="pm-stat-box">
+                <span class="pm-box-lbl">COARSE DUST (PM10)</span>
+                <span id="pm10Val_sensor2" class="pm-box-val">—</span>
+                <span class="pm-box-unit">µg/m³</span>
+              </div>
+            </div>
+
+            <!-- Maintenance Decision Support -->
+            <div class="maint-support-row">
+              <div class="maint-support-left">
+                <span class="maint-support-title">Maintenance Decision Support</span>
+                <p id="mStatusMsg_sensor2" class="maint-support-text">Standby mode. Configured node / reading standby on
+                  1 sensor(s).</p>
+              </div>
+              <div class="maint-support-right">
+                <span id="mStatusBadge_sensor2" class="maint-pill-ok">99% NO MAINTENANCE ALERT</span>
+              </div>
+            </div>
+
+            <!-- Last Update -->
+            <div class="card-meta-update">
+              <span>Last Update:</span>
+              <span id="lastUpdated_sensor2" class="update-ts">Waiting for sensor data...</span>
+            </div>
+
+            <!-- Action Button -->
+            <div class="room-card-actions">
+              <a href="room.html?sensor_id=sensor2" class="btn-card-details">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"></path>
+                </svg>
+                <span>View Details &amp; History &gt;</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Room 3 (sensor3) - Full Width Spanning Both Columns -->
+        <div id="roomCard_sensor3" class="room-card card-waiting" data-sensor="sensor3">
+          <div class="room-card-header">
+            <div class="room-header-left">
+              <h3 class="room-name">Room 3</h3>
+              <span class="room-subtag">Office AC Unit 3 · sensor 3</span>
+            </div>
+            <div class="room-header-right">
+              <span id="badge_sensor3" class="conn-pill waiting">
+                <span class="conn-dot"></span>
+                <span id="badgeText_sensor3">Waiting for Sensor</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- AC visualizer will be injected here by ac3d.js -->
+
+          <div id="onlineBody_sensor3" class="room-card-main">
+            <!-- Dust Condition & Assessment Row -->
+            <div class="room-dust-row">
+              <div class="dust-row-left">
+                <span class="sub-label-gray">DUST CONDITION</span>
+                <div class="dust-val-cluster">
+                  <svg class="leaf-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#10b981"
+                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+                  </svg>
+                  <span id="dustVal_sensor3" class="dust-pct-num">—%</span>
+                  <span id="dustBadge_sensor3" class="dust-badge-pill waiting">WAITING</span>
+                </div>
+              </div>
+              <div class="dust-row-right">
+                <span class="sub-label-gray">ASSESSMENT</span>
+                <span id="actionMsg_sensor3" class="dust-assessment-text">Awaiting sensor telemetry</span>
+              </div>
+            </div>
+
+            <!-- Gradient Track -->
+            <div class="dust-slider-wrap">
+              <div class="dust-slider-track">
+                <div id="progressBar_sensor3" class="dust-slider-fill" style="width: 0%;"></div>
+              </div>
+              <div class="dust-slider-ticks">
+                <span class="tick-low">0% LOW</span>
+                <span class="tick-mod">40% MODERATE</span>
+                <span class="tick-high">80% HIGH</span>
+                <span class="tick-end">100%</span>
+              </div>
+            </div>
+
+            <!-- Precipitant High Condition -->
+            <div class="precipitant-box">
+              <div class="precipitant-head">
+                <span class="precipitant-title">Precipitant High Condition</span>
+                <span id="hoursText_sensor3" class="precipitant-hours">0 / 24 hours</span>
+              </div>
+              <span id="hoursStatusMsg_sensor3" class="precipitant-note">No persistent high condition detected.</span>
+            </div>
+
+            <!-- 3 PM Metric Boxes -->
+            <div class="pm-cards-grid">
+              <div class="pm-stat-box">
+                <span class="pm-box-lbl">FINE DUST (PM2.5)</span>
+                <span id="pm25Val_sensor3" class="pm-box-val">—</span>
+                <span class="pm-box-unit">µg/m³</span>
+              </div>
+              <div class="pm-stat-box">
+                <span class="pm-box-lbl">ULTRA-FINE DUST (PM1.0)</span>
+                <span id="pmDiffVal_sensor3" class="pm-box-val">—</span>
+                <span class="pm-box-unit">µg/m³</span>
+              </div>
+              <div class="pm-stat-box">
+                <span class="pm-box-lbl">COARSE DUST (PM10)</span>
+                <span id="pm10Val_sensor3" class="pm-box-val">—</span>
+                <span class="pm-box-unit">µg/m³</span>
+              </div>
+            </div>
+
+            <!-- Maintenance Decision Support -->
+            <div class="maint-support-row">
+              <div class="maint-support-left">
+                <span class="maint-support-title">Maintenance Decision Support</span>
+                <p id="mStatusMsg_sensor3" class="maint-support-text">Standby mode. Configured node / reading standby on
+                  1 sensor(s).</p>
+              </div>
+              <div class="maint-support-right">
+                <span id="mStatusBadge_sensor3" class="maint-pill-ok">99% NO MAINTENANCE ALERT</span>
+              </div>
+            </div>
+
+            <!-- Last Update -->
+            <div class="card-meta-update">
+              <span>Last Update:</span>
+              <span id="lastUpdated_sensor3" class="update-ts">Waiting for sensor data...</span>
+            </div>
+
+            <!-- Action Button -->
+            <div class="room-card-actions">
+              <a href="room.html?sensor_id=sensor3" class="btn-card-details">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"></path>
+                </svg>
+                <span>View Details &amp; History &gt;</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- 5. OFFICE ROOMS TELEMETRY MATRIX & CAPSTONE RESEARCH STANDARDS            -->
+      <!-- ========================================================================= -->
+      <section class="bottom-panels-row">
+
+        <!-- Left Panel: Multi-Room Status Matrix -->
+        <div class="bottom-panel-card">
+          <div class="panel-top-bar">
+            <h3 class="panel-top-title">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="3" y1="9" x2="21" y2="9"></line>
+                <line x1="3" y1="15" x2="21" y2="15"></line>
+                <line x1="9" y1="3" x2="9" y2="21"></line>
+              </svg>
+              Office Rooms Telemetry Matrix
+            </h3>
+            <span class="tag-badge-green">REAL-TIME</span>
+          </div>
+          <div class="table-responsive" style="padding: 0 16px 16px 16px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ROOM</th>
+                  <th>SENSOR ID</th>
+                  <th>CONNECTION</th>
+                  <th>PM2.5</th>
+                  <th>DUST CONDITION</th>
+                  <th>HIGH HOURS</th>
+                  <th>MAINTENANCE ALERT</th>
+                </tr>
+              </thead>
+              <tbody id="matrixTableBody">
+                <tr id="matrixRow_sensor1">
+                  <td><strong>Room 1</strong> <span class="text-muted" style="font-size:11.5px; color:#64748b;">(Office
+                      AC Unit 1)</span></td>
+                  <td><span
+                      style="font-family:'Space Grotesk', monospace; font-size:12px; font-weight:600;">Sensor1</span>
+                  </td>
+                  <td><span id="matStatus_sensor1" class="conn-pill waiting"><span class="conn-dot"></span>
+                      Waiting</span></td>
+                  <td id="matPm25_sensor1">—</td>
+                  <td id="matDust_sensor1">—</td>
+                  <td id="matHours_sensor1">0 / 24 hrs</td>
+                  <td id="matMaint_sensor1"><span class="matrix-alert-pill ok"><svg viewBox="0 0 24 24" width="12"
+                        height="12" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg> YES NO</span></td>
+                </tr>
+                <tr id="matrixRow_sensor2">
+                  <td><strong>Room 2</strong> <span class="text-muted" style="font-size:11.5px; color:#64748b;">(Office
+                      AC Unit 2)</span></td>
+                  <td><span
+                      style="font-family:'Space Grotesk', monospace; font-size:12px; font-weight:600;">Sensor2</span>
+                  </td>
+                  <td><span id="matStatus_sensor2" class="conn-pill waiting"><span class="conn-dot"></span>
+                      Waiting</span></td>
+                  <td id="matPm25_sensor2">—</td>
+                  <td id="matDust_sensor2">—</td>
+                  <td id="matHours_sensor2">0 / 24 hrs</td>
+                  <td id="matMaint_sensor2"><span class="matrix-alert-pill ok"><svg viewBox="0 0 24 24" width="12"
+                        height="12" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg> YES NO</span></td>
+                </tr>
+                <tr id="matrixRow_sensor3">
+                  <td><strong>Room 3</strong> <span class="text-muted" style="font-size:11.5px; color:#64748b;">(Office
+                      AC Unit 3)</span></td>
+                  <td><span
+                      style="font-family:'Space Grotesk', monospace; font-size:12px; font-weight:600;">Sensor3</span>
+                  </td>
+                  <td><span id="matStatus_sensor3" class="conn-pill waiting"><span class="conn-dot"></span>
+                      Waiting</span></td>
+                  <td id="matPm25_sensor3">—</td>
+                  <td id="matDust_sensor3">—</td>
+                  <td id="matHours_sensor3">0 / 24 hrs</td>
+                  <td id="matMaint_sensor3"><span class="matrix-alert-pill ok"><svg viewBox="0 0 24 24" width="12"
+                        height="12" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg> YES NO</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right Panel: Capstone Classification & Maintenance Criteria -->
+        <div class="bottom-panel-card">
+          <div class="panel-top-bar">
+            <h3 class="panel-top-title">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 2v7.31L4.69 19.12A2 2 0 0 0 6.4 22h11.2a2 2 0 0 0 1.71-2.88L14 9.31V2z"></path>
+                <line x1="8" y1="2" x2="16" y2="2"></line>
+                <line x1="9" y1="12" x2="15" y2="12"></line>
+              </svg>
+              Research Classification Criteria
+            </h3>
+            <span class="tag-badge-green">STANDARDS</span>
+          </div>
+          <div class="criteria-list">
+            <div class="criteria-item">
+              <span class="crit-pill low">0% – 39% (LOW)</span>
+              <div class="crit-item-title">Normal monitoring</div>
+              <p class="crit-item-desc">Room air quality conditions. No inspection recommended.</p>
+            </div>
+            <div class="criteria-item">
+              <span class="crit-pill mod">40% – 79% (MOD)</span>
+              <div class="crit-item-title">Continue monitoring</div>
+              <p class="crit-item-desc">Elevated dust condition. Continue monitoring.</p>
+            </div>
+            <div class="criteria-item">
+              <span class="crit-pill high">80% – 100% (HIGH)</span>
+              <div class="crit-item-title">High dust condition detected</div>
+              <p class="crit-item-desc">Requires 24-72 hours of continuous monitoring. Consider maintenance if symptoms
+                persist.</p>
+            </div>
+            <div class="crit-decision-box">
+              <strong>
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+                Decision Support
+              </strong>
+              <p>Based on PM2.5/PM10 concentration and dust trend, the system recommends maintenance actions for
+                persistent high readings.</p>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </main><!-- /.room-main-area -->
+  </div><!-- /.room-page-layout -->
+
+  <!-- Room Names & Labels — edit assets/js/config.js or use pencil icon in sidebar -->
+  <script src="assets/js/config.js"></script>
+
+  <!-- Real-Time 3-Room Dashboard Engine -->
+  <script src="assets/js/ac3d.js"></script>
+  <script type="module" src="assets/js/dashboard.js"></script>
+  <script type="module" src="assets/js/room-settings.js"></script>
+  <script type="module" src="assets/js/nav-notif.js"></script>
+  <script src="assets/js/nav.js"></script>
+</body>
+
+</html>

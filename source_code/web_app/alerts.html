@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AirSense - Office Maintenance Alerts and Persistent Condition Records">
+  <title>AirSense | Office Maintenance Alerts</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Chart.js (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Custom Stylesheets -->
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/room-theme.css">
+</head>
+
+<body class="room-page-body">
+  <div class="room-page-layout">
+
+    <aside class="room-sidebar">
+
+      <a href="index.html" class="room-brand-row">
+        <div class="room-brand-badge">AS</div>
+        <div class="room-brand-text">
+          <span class="room-brand-name">AirSense</span>
+          <span class="room-brand-sub"
+            style="color: #facc15; font-size: 9px; font-weight: 700; letter-spacing: 0.8px;">IOT FILTER NETWORK</span>
+        </div>
+      </a>
+
+      <div class="sidebar-section-title">OFFICE MENU &mdash; ALL UNITS</div>
+      <nav class="sidebar-links-group">
+        <a href="index.html" class="room-side-nav-link">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          <span>Dashboard Overview</span>
+        </a>
+        <a href="analytics.html" class="room-side-nav-link">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+            <polyline points="17 6 23 6 23 12"></polyline>
+          </svg>
+          <span>Historic Fail Trends</span>
+        </a>
+        <a href="maintenance.html" class="room-side-nav-link">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <span>Maintenance Logs</span>
+        </a>
+        <a href="alerts.html" class="room-side-nav-link active-room-pill">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span>Alert Records</span>
+        </a>
+        <a href="ac-units.html" class="room-side-nav-link">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+            <line x1="6" y1="14" x2="18" y2="14"></line>
+            <line x1="17" y1="10" x2="17.01" y2="10"></line>
+          </svg>
+          <span>AC Units</span>
+        </a>
+      </nav>
+
+      <div class="room-sidebar-bottom">
+        <div class="system-live-badge">
+          <span
+            style="display:inline-block; width:7px; height:7px; border-radius:50%; background:#10b981; margin-right:6px;"></span>
+          <span>SYSTEM LIVE</span>
+        </div>
+        <div class="system-monitor-caption">AirSense Monitor</div>
+      </div>
+
+    </aside>
+
+    <main class="room-main-area">
+
+      <header class="room-topbar-header" style="margin-bottom: 24px;">
+        <div class="room-header-left">
+          <h1 class="room-main-title">Alert Records</h1>
+          <div class="room-main-sub">Office-wide condition alerts &middot; 24h persistence tracking &middot; ESP32 +
+            PMS5003</div>
+        </div>
+        <div class="room-header-right">
+          <div class="sensor-online-pill">
+            <span id="headerStatusDot" class="status-indicator-dot dot-online"></span>
+            <span id="headerStatusText">LIVE</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Selected-unit context banner (shown only when ?sensor_id= is present) -->
+      <section id="alertsUnitBanner" class="page-header-banner hidden" style="margin-bottom: 16px;">
+        <div class="banner-title-group">
+          <div class="unit-tag">SELECTED UNIT · FILTERED VIEW</div>
+          <h1 id="alertsUnitTitle" class="page-title">Room Alert Records</h1>
+          <p id="alertsUnitDesc" class="page-desc">Showing alert records filtered to the selected AC unit.</p>
+        </div>
+      </section>
+
+      <!-- Header Banner -->
+      <section class="page-header-banner">
+        <div class="banner-title-group">
+          <div class="unit-tag">OFFICE ALERTS · DECISION SUPPORT SYSTEM</div>
+          <h1 class="page-title">Air Conditioning Maintenance Alerts</h1>
+          <p class="page-desc">
+            Maintenance recommendations generated when a monitored room records <strong>persistent high dust
+              conditions</strong> (24 hours at ≥ 80% reference range), avoiding unnecessary cleaning caused by
+            temporary particulate spikes.
+          </p>
+        </div>
+      </section>
+
+      <!-- Executive KPI Metrics Grid -->
+      <section class="alerts-kpi-grid">
+        <!-- Card 1: Active Recommendations -->
+        <div class="alerts-kpi-card">
+          <div class="kpi-icon-circle danger">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+          </div>
+          <div class="kpi-info-content">
+            <span class="kpi-metric-val" id="kpiActiveAlerts">0</span>
+            <span class="kpi-metric-lbl">Active Recommendations</span>
+            <span class="kpi-metric-sub" id="kpiActiveAlertsSub">All units optimal</span>
+          </div>
+        </div>
+
+        <!-- Card 2: Monitored Units -->
+        <div class="alerts-kpi-card">
+          <div class="kpi-icon-circle primary">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+              <line x1="6" y1="14" x2="18" y2="14"></line>
+              <line x1="17" y1="10" x2="17.01" y2="10"></line>
+            </svg>
+          </div>
+          <div class="kpi-info-content">
+            <span class="kpi-metric-val" id="kpiMonitoredUnits">3</span>
+            <span class="kpi-metric-lbl">Monitored AC Units</span>
+            <span class="kpi-metric-sub">ESP32 + PMS5003 nodes</span>
+          </div>
+        </div>
+
+        <!-- Card 3: Normal Operation Units -->
+        <div class="alerts-kpi-card">
+          <div class="kpi-icon-circle success">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+          </div>
+          <div class="kpi-info-content">
+            <span class="kpi-metric-val" id="kpiNormalUnits">3</span>
+            <span class="kpi-metric-lbl">Normal Operation</span>
+            <span class="kpi-metric-sub">Clean baseline &lt; 80%</span>
+          </div>
+        </div>
+
+        <!-- Card 4: Persistence Protocol -->
+        <div class="alerts-kpi-card">
+          <div class="kpi-icon-circle purple">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </div>
+          <div class="kpi-info-content">
+            <span class="kpi-metric-val">24h</span>
+            <span class="kpi-metric-lbl">Persistence Rule</span>
+            <span class="kpi-metric-sub">Eliminates false alarms</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Active Alerts Feed Section -->
+      <section class="alerts-feed-section" id="activeRecommendationsSection">
+        <div class="alerts-section-header">
+          <div class="alerts-section-title-wrap">
+            <h2 class="alerts-section-title">Active Maintenance Recommendations</h2>
+          </div>
+          <span id="alertsCountBadge" class="alerts-count-pill clean">● 0 ACTIVE RECOMMENDATIONS</span>
+        </div>
+
+        <!-- Active Alerts Container (Populated dynamically from Firebase) -->
+        <div id="activeAlertsContainer" class="active-alerts-list">
+          <!-- Loading State -->
+          <div id="alertsLoading" class="alert-loading-box">
+            <div class="conn-dot" style="animation: pulse-dot 1.5s infinite;"></div>
+            <span>Connecting to Firebase real-time stream...</span>
+          </div>
+
+          <!-- No Alerts State (Default clean state) -->
+          <div id="noAlertsBox" class="no-alerts-state-box hidden">
+            <div class="no-alerts-icon">
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+            </div>
+            <h3 class="no-alerts-title">All Monitored AC Units Operating Normally</h3>
+            <p class="no-alerts-desc">
+              No persistent high dust conditions detected. Particulate concentrations across all office AC units are within standard operational baselines. Proactive filter servicing will be recommended automatically if 24-hour persistence criteria is reached.
+            </p>
+          </div>
+
+          <!-- Live Alert Cards Target -->
+          <div id="alertCardsGrid" class="alert-cards-grid"></div>
+        </div>
+      </section>
+
+      <!-- 4-Room Telemetry & Persistent Monitoring Table -->
+      <section class="alerts-table-card">
+        <div class="alerts-table-header-bar">
+          <h3 class="alerts-table-title">Room-by-Room Persistent Monitoring Status</h3>
+          <span class="tag-live">REAL-TIME</span>
+        </div>
+        <div class="alerts-table-wrap">
+          <table class="alerts-modern-table">
+            <thead>
+              <tr>
+                <th>Office Room</th>
+                <th>Sensor ID</th>
+                <th>Connection</th>
+                <th>Dust Condition</th>
+                <th>High Hours (24h Rule)</th>
+                <th>Maintenance Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="alertsTableBody">
+              <tr id="alertRow_sensor1">
+                <td><strong id="tblRoomName_sensor1">Room 1</strong> <span id="tblRoomSub_sensor1" class="text-muted">(Office AC Unit 1)</span></td>
+                <td><code class="alert-sensor-code">sensor1</code></td>
+                <td><span id="connBadge_sensor1" class="connection-indicator-pill waiting"><span class="conn-dot"></span> Waiting</span></td>
+                <td id="tblDust_sensor1">--</td>
+                <td id="tblHours_sensor1">0 / 24 hrs</td>
+                <td id="tblAlert_sensor1"><span class="alert-status-pill pill-success"><span class="alert-status-dot dot-green"></span> Normal Operating</span></td>
+                <td id="tblAction_sensor1">
+                  <a href="room.html?sensor_id=sensor1" class="btn-table-action-modern">
+                    <span>View Telemetry</span>
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                  </a>
+                </td>
+              </tr>
+              <tr id="alertRow_sensor2">
+                <td><strong id="tblRoomName_sensor2">Room 2</strong> <span id="tblRoomSub_sensor2" class="text-muted">(Office AC Unit 2)</span></td>
+                <td><code class="alert-sensor-code">sensor2</code></td>
+                <td><span id="connBadge_sensor2" class="connection-indicator-pill waiting"><span class="conn-dot"></span> Waiting</span></td>
+                <td id="tblDust_sensor2">--</td>
+                <td id="tblHours_sensor2">0 / 24 hrs</td>
+                <td id="tblAlert_sensor2"><span class="alert-status-pill pill-success"><span class="alert-status-dot dot-green"></span> Normal Operating</span></td>
+                <td id="tblAction_sensor2">
+                  <a href="room.html?sensor_id=sensor2" class="btn-table-action-modern">
+                    <span>View Telemetry</span>
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                  </a>
+                </td>
+              </tr>
+              <tr id="alertRow_sensor3">
+                <td><strong id="tblRoomName_sensor3">Room 3</strong> <span id="tblRoomSub_sensor3" class="text-muted">(Office AC Unit 3)</span></td>
+                <td><code class="alert-sensor-code">sensor3</code></td>
+                <td><span id="connBadge_sensor3" class="connection-indicator-pill waiting"><span class="conn-dot"></span> Waiting</span></td>
+                <td id="tblDust_sensor3">--</td>
+                <td id="tblHours_sensor3">0 / 24 hrs</td>
+                <td id="tblAlert_sensor3"><span class="alert-status-pill pill-success"><span class="alert-status-dot dot-green"></span> Normal Operating</span></td>
+                <td id="tblAction_sensor3">
+                  <a href="room.html?sensor_id=sensor3" class="btn-table-action-modern">
+                    <span>View Telemetry</span>
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                  </a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Dark-Themed SMS Notification Settings Section (Moved to bottom of Alert Records page) -->
+      <section id="smsNotificationSettingsMount" class="sms-settings-mount" style="margin-top: 28px;" aria-label="SMS Notification Settings"></section>
+
+      <footer class="room-mockup-footer" style="margin-top: 36px;">
+        AirSense · IoT-Based Air Conditioning Dust Accumulation Monitoring System with Real-Time Web Analytics
+      </footer>
+
+    </main><!-- /.room-main-area -->
+  </div><!-- /.room-page-layout -->
+
+  <!-- Room Names & Labels — edit assets/js/config.js or use Edit Unit modal -->
+  <script src="assets/js/config.js"></script>
+
+  <script type="module" src="assets/js/alerts.js"></script>
+  <script type="module" src="assets/js/room-settings.js"></script>
+  <script type="module" src="assets/js/nav-notif.js"></script>
+  <script src="assets/js/nav.js"></script>
+</body>
+
+</html>
